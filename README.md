@@ -1,6 +1,10 @@
 # HOMTECH EmotionAI
 
-BİL4011 projesinin Streamlit sürümü. Sunum, Python kaynak kodu, kamera ile tek kare çekme, fotoğraf analizi ve ışık önizlemesi içerir.
+BİL4011 projesinin [Streamlit sürümü](https://homtech.streamlit.app/). Sunum, Python kaynak kodu, canlı kamera, tek kare çekimi, fotoğraf analizi ve ışık önizlemesi içerir.
+
+**Uygulama → Canlı → Kamerayı aç** yolunu izleyip kameraya izin verin. Kadrajda tek kişi olmalı. Kamera için HTTPS veya localhost gerekir. Tarayıcı sesi almaz. Görüntüyü aynalı gösterir ve en fazla yarım saniyede bir orijinal yönde bir kareyi sunucuya gönderir. Uygulama kareleri dosyaya yazmaz. Sekmeyi gizlemek veya **Kamerayı kapat** düğmesine basmak akışı durdurur.
+
+Masaüstündeki `LiveConsensus` son üç karenin puanlarını ağırlıklı olarak birleştirir. Işık önerisi için iki saniyelik aralıkta en az bir saniyeye yayılan üç tutarlı ve yeterince belirgin tahmin gerekir. Öneriyi önizledikten sonra **Modu uygula** ile onaylayın.
 
 Python 3.12 ile depo kökünde çalıştırın.
 

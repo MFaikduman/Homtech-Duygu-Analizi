@@ -41,7 +41,7 @@ def room():
 
 
 def clear_input():
-    for key in ("result", "signature", "failure", "preview"):
+    for key in ("result", "signature", "failure", "preview", "live"):
         state.pop(key, None)
     state.serial = state.get("serial", 0) + 1
 
@@ -105,14 +105,23 @@ def analyze(upload, camera):
 
 
 def analysis():
-    show_room()
+    # Keep the camera mounted when preview controls appear or disappear.
+    with st.container(key="room_controls"):
+        show_room()
+    choice = st.segmented_control("Görüntü kaynağı", ["Örnek", "Fotoğraf", "Tek kare", "Canlı"],
+                                  default="Örnek", key="source", required=True, on_change=clear_input,
+                                  label_visibility="collapsed", width="stretch")
+    if choice == "Canlı":
+        from live_camera import show_camera
+        st.html("<style>.shade{min-height:clamp(122px,19vh,200px);padding:1rem 2rem}"
+                ".shade strong{font-size:34px;margin:0}</style>")
+        show_camera(analyzer)
+        st.caption("Yüz ifadesi kişinin ruh hâlini kesin olarak göstermez. Işık değişikliği yalnızca oda önizlemesinde uygulanır.")
+        return
     left, right = st.columns([1.1, 1], gap="medium")
     result = None
     with left.container(border=True):
         st.subheader("Görüntü kaynağı")
-        choice = st.segmented_control("Kaynak", ["Örnek", "Fotoğraf", "Kamera"], default="Örnek",
-                                      key="source", required=True, on_change=clear_input,
-                                      label_visibility="collapsed", width="stretch")
         if choice == "Örnek":
             records = json.loads((WEB / "examples.json").read_text(encoding="utf-8"))
             name = st.selectbox("RAF-DB test örneği", list(records),
@@ -124,13 +133,13 @@ def analysis():
             st.caption("Görüntü analiz için sunucuya gönderilir. Uygulama fotoğrafı dosyaya kaydetmez. "
                        "Yalnızca paylaşma izniniz olan bir fotoğraf kullanın.")
             key = "input_" + str(state.get("serial", 0))
-            if choice == "Kamera":
+            if choice == "Tek kare":
                 upload = st.camera_input("Kameradan tek kare al", key=key)
             else:
                 upload = st.file_uploader("Tek yüz içeren bir fotoğraf", type=["jpg", "jpeg", "png", "webp"],
                                           key=key, max_upload_size=10)
             if upload is not None:
-                result = analyze(upload, choice == "Kamera")
+                result = analyze(upload, choice == "Tek kare")
                 st.button("Görüntüyü temizle", on_click=clear_input)
             else:
                 state.pop("result", None)
