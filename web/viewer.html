@@ -1,0 +1,80 @@
+<div id="ht-deck" tabindex="0" role="region" aria-label="BİL4011 sunumu">
+<style>
+#ht-deck{font:16px 'Segoe UI',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ background:#f5f6f3;color:#163d31;outline:none;max-width:100%;width:100%;margin:auto}
+#ht-deck *{box-sizing:border-box}
+#ht-deck .ht-page{display:block;width:min(100%,calc((100dvh - 64px) * 16/9));aspect-ratio:16/9;
+ object-fit:contain;max-width:100%;min-width:0;cursor:pointer;box-shadow:0 2px 16px #102f2b10}
+#ht-deck .ht-tools{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:9px;justify-content:center}
+#ht-deck :is(button,select){font:600 15px 'Segoe UI',sans-serif;min-height:43px;cursor:pointer;
+ border-radius:7px;border:1px solid #c3d2ca;padding:8px 16px;background:white;color:#183f33}
+#ht-deck select{max-width:65vw}
+#ht-deck button:hover{background:#dfede5}
+#ht-deck button:disabled{opacity:.45;cursor:default}
+#ht-deck .ht-next{color:white;background:#205544;border-color:#205544;min-width:87px}
+#ht-deck .ht-next:hover{background:#163c30}
+#ht-deck:fullscreen,#ht-deck.offline{background:#102f2b;height:100dvh;width:100vw;padding:10px}
+#ht-deck:is(:fullscreen,.offline) .ht-page{width:min(100%,calc((100dvh - 85px)*16/9))}
+#ht-deck dialog{width:min(96vw,1100px);padding:16px;background:#102f2b;border-radius:10px;border:none;color:white}
+#ht-deck dialog::backdrop{background:#05140ec7}
+#ht-deck pre{color:#f0f8f4;background:#102f2b;font:clamp(14px,1.3vw,19px)/1.5 Consolas,monospace;
+ white-space:pre;overflow:auto;max-height:68dvh;min-height:25vh;padding:16px 0;margin:8px 0}
+#ht-deck .ht-close{float:right}
+@media(max-width:720px){
+#ht-deck :is(button,select){font-size:13px;padding:6px 10px;min-height:38px}
+#ht-deck .ht-tools{gap:6px}
+#ht-deck:is(:fullscreen,.offline) .ht-page{width:min(100%,calc((100dvh - 120px)*16/9))}
+}
+</style>
+<img class="ht-page" alt="Sunum sayfası">
+<div class="ht-tools">
+<button class="ht-prev" aria-label="Önceki sayfa">← Geri</button>
+<select class="ht-list" aria-label="Sunum bölümü"></select>
+<button class="ht-next">İleri →</button>
+<button class="ht-code">Kaynak kodu</button>
+<button class="ht-full">Tam ekran</button>
+</div>
+<dialog><select class="ht-files" aria-label="Kaynak dosya"></select><button class="ht-close">Kapat</button><pre></pre></dialog>
+</div>
+<script>
+(()=>{
+ const deck=document.getElementById('ht-deck');
+ if(!deck || deck.dataset.ready) return;
+ deck.dataset.ready='1';
+ const {pages,topics,snippets,links}=/*DATA*/;
+ const get=q=>deck.querySelector(q), list=get('.ht-list'), img=get('.ht-page'), files=get('.ht-files'),
+       next=get('.ht-next'), prev=get('.ht-prev'), full=get('.ht-full'), code=get('.ht-code'), dialog=get('dialog');
+ topics.forEach((s,i)=>list.add(new Option(String(i+1).padStart(2,'0')+'   '+s,i)));
+ let i=0;
+ function show(n){
+    i=Math.max(0, Math.min(n,pages.length-1));
+    img.src=pages[i]; img.alt=(i+1)+' / '+pages.length+' · '+topics[i];list.value=i;
+    prev.disabled=i===0; code.disabled=!links[i];
+    next.textContent=i===pages.length-1?'Başa dön':'İleri →';
+    deck.focus({preventScroll:true});
+ }
+ list.onchange=()=>show(Number(list.value));
+ prev.onclick=()=>show(i-1);
+ next.onclick=()=>show((i+1)%pages.length);
+ img.onclick=e=>show(i+(e.offsetX<img.width*.27?-1:1));
+ files.onchange=()=>get('pre').textContent=snippets[files.value];
+ code.onclick=()=>{
+   files.replaceChildren(...links[i].map(s=>new Option(s,s)));
+   files.onchange(); dialog.showModal();
+ };
+ get('.ht-close').onclick=()=>dialog.close();
+ dialog.onclose=()=>deck.focus({preventScroll:true});
+ full.onclick=async()=>{
+   if(document.fullscreenElement) await document.exitFullscreen();
+   else if(deck.requestFullscreen) await deck.requestFullscreen();
+   deck.focus({preventScroll:true});
+ };
+ deck.onfullscreenchange=()=>full.textContent=document.fullscreenElement?'Tam ekrandan çık':'Tam ekran';
+ deck.onkeydown=e=>{
+   if(dialog.open || e.target.tagName==='SELECT')return;
+   const keys={ArrowRight:i+1,ArrowLeft:i-1,PageDown:i+1,PageUp:i-1,Home:0,End:pages.length-1};
+   if(Object.hasOwn(keys,e.key)){e.preventDefault();show(keys[e.key]);}
+ };
+ show(0);
+})();
+</script>
