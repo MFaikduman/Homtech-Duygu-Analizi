@@ -5,7 +5,9 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 TOPICS = ("HOMTECH", "Literatür", "Veri seti", "Özellik çıkarımı", "PCA ve SVM",
-          "Doğrusal ve RBF", "Test doğruluğu", "İki model", "Hata matrisi", "Canlı demo")
+          "Doğrusal ve RBF", "C parametresi", "Test doğruluğu", "İki model", "Hata matrisi", "Canlı demo")
+
+MATRIX_TOPICS = ("Test doğruluğu", "İki model", "Hata matrisi")
 
 # The classroom deck is code-free. Project sources remain accessible in the repository.
 SOURCES = {}

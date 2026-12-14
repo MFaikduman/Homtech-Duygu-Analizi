@@ -10,7 +10,7 @@ import pypdfium2 as pdfium
 WEB = Path(__file__).resolve().parent
 ROOT = WEB.parent
 sys.path.insert(0, str(ROOT / "src"))
-from homtech.course_source import TOPICS, SOURCES, source_text
+from homtech.course_source import TOPICS, MATRIX_TOPICS, SOURCES, source_text
 
 PDF = ROOT / "output/pdf/HOMTECH_EmotionAI_Proje_Sunumu.pdf"
 OFFLINE = ROOT / "output/web/HOMTECH_Sunum.html"
@@ -32,7 +32,7 @@ def slide_data():
                 for group in SOURCES.values() for module, name in group}
     links = {i: [f"{module}.py / {name}" for module, name in group]
              for i, group in SOURCES.items()}
-    return dict(pages=pages, topics=TOPICS, snippets=snippets, links=links)
+    return dict(pages=pages, topics=TOPICS, matrixTopics=MATRIX_TOPICS, snippets=snippets, links=links)
 
 
 def viewer(content=None):
@@ -43,7 +43,7 @@ def viewer(content=None):
 def offline_html(body):
     return ('<!doctype html><html lang="tr"><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<title>HOMTECH · BİL4011</title><body style="margin:0;background:#102f2b">'
+            '<title>HOMTECH · BİL4011</title><body style="margin:0;background:#27292e">'
             + body.replace('id="ht-deck"', 'id="ht-deck" class="offline"', 1)
             + '</body></html>')
 

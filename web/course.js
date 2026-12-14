@@ -26,7 +26,7 @@ function setupCourse($, expressions, request, stopCamera) {
     image.alt = $("#page").textContent + " · " + topics[index];
     Array.from($(".topics").children).forEach((b,k)=>b.setAttribute("aria-pressed",k===index));
     $("#code").hidden = !links[index];
-    $("#matrix").hidden = ![6,7,8].includes(index);
+    $("#matrix").hidden = !bundle.content.matrixTopics.includes(topics[index]);
     $("#prev").disabled = !index;
     $("#next").textContent = index === pages.length-1 ? "Demoya geç" : "İleri";
   }
@@ -35,7 +35,7 @@ function setupCourse($, expressions, request, stopCamera) {
   image.onclick = e => show(index + (e.offsetX < image.width*.27 ? -1 : 1));
   deck.onkeydown = e => {
     if (dialog.open) return;
-    const keys = {ArrowRight:index+1,PageDown:index+1,ArrowLeft:index-1,PageUp:index-1,Home:0,End:9};
+    const keys = {ArrowRight:index+1,PageDown:index+1,ArrowLeft:index-1,PageUp:index-1,Home:0,End:(bundle?.content.pages.length ?? 1)-1};
     if (Object.hasOwn(keys,e.key)) { e.preventDefault(); show(keys[e.key]); }
     if (e.key === "Escape") { deck.classList.remove("expanded"); fullText(); }
   };
@@ -105,9 +105,9 @@ function setupCourse($, expressions, request, stopCamera) {
           const b = document.createElement("button");
           const fraction = n/sum;
           b.textContent = mode.selectedIndex ? n : pct(fraction);
-          b.style.backgroundColor = i === j ? "rgba(30,90,70," + (.22+fraction*.78) + ")"
+          b.style.backgroundColor = i === j ? "rgba(34,36,40," + (.22+fraction*.78) + ")"
             : "rgba(178,74,38," + Math.min(.46,.025+fraction*1.65) + ")";
-          b.style.color = fraction > .56 ? "white" : "#19342c";
+          b.style.color = i === j && fraction > .50 ? "white" : "#202226";
           b.onclick = () => {
             const count = rows.reduce((total,r)=>total+r[j],0);
             detail.textContent = names[i] + " etiketli " + sum + " fotoğrafta model " + n + " kez " + names[j] +
@@ -128,7 +128,7 @@ function setupCourse($, expressions, request, stopCamera) {
       b.textContent = pdf ? "PDF" : "Çevrimdışı sunum";
       b.onclick = () => {
         const bytes = pdf ? Uint8Array.from(atob(bundle.pdf),c=>c.charCodeAt(0))
-          : '<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#102f2b">' +
+          : '<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#27292e">' +
           bundle.template.replace('id="ht-deck"','id="ht-deck" class="offline"').replace("/*DATA*/",()=>JSON.stringify(bundle.content).replaceAll("<","\\u003c")) + '</body></html>';
         const url = URL.createObjectURL(new Blob([bytes],{type:pdf?"application/pdf":"text/html"}));
         const a = document.createElement("a");

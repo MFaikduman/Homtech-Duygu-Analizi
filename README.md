@@ -6,7 +6,7 @@ BİL4011 projesinin [Streamlit sürümü](https://homtech.streamlit.app/). Sunum
 
 Masaüstündeki `LiveConsensus` son üç karenin puanlarını ağırlıklı olarak birleştirir. Işık önerisi için iki saniyelik aralıkta en az bir saniyeye yayılan üç tutarlı ve yeterince belirgin tahmin gerekir. **Önizle** ile ışığı deneyip **Onayla ve uygula** veya **Reddet** düğmesini seçin.
 
-**BİL4011 Sunumu** sekmesinden 7–9. sayfalardaki etkileşimli matrise ulaşabilirsiniz. Son sayfada **Demoya geç** ile kameraya dönün.
+**BİL4011 Sunumu** sekmesinden 8–10. sayfalardaki etkileşimli matrise ulaşabilirsiniz. Son sayfada **Demoya geç** ile kameraya dönün.
 
 Python 3.12 ile depo kökünde çalıştırın.
 
