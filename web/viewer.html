@@ -10,6 +10,7 @@
  border-radius:7px;border:1px solid #c3d2ca;padding:8px 16px;background:white;color:#183f33}
 #ht-deck select{max-width:65vw}
 #ht-deck button:hover{background:#dfede5}
+#ht-deck [hidden]{display:none!important}
 #ht-deck button:disabled{opacity:.45;cursor:default}
 #ht-deck .ht-next{color:white;background:#205544;border-color:#205544;min-width:87px}
 #ht-deck .ht-next:hover{background:#163c30}
@@ -49,7 +50,7 @@
  function show(n){
     i=Math.max(0, Math.min(n,pages.length-1));
     img.src=pages[i]; img.alt=(i+1)+' / '+pages.length+' · '+topics[i];list.value=i;
-    prev.disabled=i===0; code.disabled=!links[i];
+    prev.disabled=i===0; code.hidden=!links[i];
     next.textContent=i===pages.length-1?'Başa dön':'İleri →';
     deck.focus({preventScroll:true});
  }

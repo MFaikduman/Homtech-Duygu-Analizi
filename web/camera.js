@@ -130,21 +130,16 @@ function mount(root, config) {
       decision("Onay bekliyor",scenes[mode].title,(live ? name + " tahmini  •  " : "") + scenes[mode].settings,mode,"accent");
     }
   }
-  const buttons = Object.keys(examples).map(key => {
+  const buttons = examples.map(key => {
     const b = document.createElement("button");
     b.append(icon(key),expressions[key].name);
     b.onclick = () => {
       reset();
-      const item = examples[key];
       b.setAttribute("aria-pressed",true);
-      $("#source").textContent = "RAF-DB örneği";
-      $(".empty").hidden = true;
-      sample.hidden = false;
-      const note = document.createElement("small");
-      note.textContent = item.file + " · Kayıtlı model çıktısı";
-      sample.replaceChildren(icon(key),note);
-      $("#clear").hidden = false;
-      result({...item,confirmed:!item.uncertain});
+      $("#source").textContent = "Hazır örnek";
+      wait("Analiz ediliyor", "Örnek yüz inceleniyor.");
+      send("still", {id:stillId, example:key});
+      timer = setTimeout(()=>wait("Sonuç yok","Sunucu yanıt vermedi. Tekrar deneyin."),20000);
     };
     $(".examples").append(b);
     return b;
@@ -311,7 +306,24 @@ function mount(root, config) {
     send = trigger;
     if (data.course) course.load(data.course);
     const frame = data.result;
-    if (frame.id === stillId) { clearTimeout(timer); result(frame); return; }
+    if (frame.id === stillId) {
+      clearTimeout(timer);
+      if (!frame.photo) return result(frame);
+      const photo = new Image();
+      photo.onload = () => {
+        if (frame.id !== stillId) return;
+        draw(photo,photo.naturalWidth,photo.naturalHeight);
+        video.hidden = $(".empty").hidden = true;
+        media.hidden = canvas.hidden = $("#clear").hidden = false;
+        captureMode = false;
+        $("#source").textContent = frame.origin;
+        resize();
+        result(frame);
+      };
+      photo.onerror = () => { if (frame.id === stillId) wait("Örnek açılamadı"); };
+      photo.src = "data:image/png;base64," + frame.photo;
+      return;
+    }
     if (!stream || frame.stream !== token || frame.seq !== seq || sent === null) return;
     const age = performance.now()-sent;
     sent = null;

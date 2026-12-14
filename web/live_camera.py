@@ -1,11 +1,12 @@
 """One live stream per browser session. Only scores and the last reply survive a frame."""
-from base64 import b64decode
+from base64 import b64decode, b64encode
 from io import BytesIO
 from PIL import Image
 
 from homtech.ml.live import LiveConsensus
 from homtech.ml.predict import FaceNotFound, ImageInputError
 from homtech.scenes import EXPRESSIONS
+from homtech.portraits import CELLS, portrait
 
 def decode_frame(encoded, photo=False):
     if not isinstance(encoded, str) or len(encoded) > (2_400_000 if photo else 900_000):
@@ -70,13 +71,22 @@ def analyze_still(event, model):
         return {}
     reply = {"id": event["id"]}
     try:
-        image = decode_frame(event.get("image"), photo=True)
+        key = event.get("example")
+        if key is not None:
+            if not isinstance(key, str) or key not in CELLS:
+                raise ValueError("Unknown example")
+            image, origin = example_photo(key)
+            buf = BytesIO()
+            image.save(buf, "PNG")
+            reply.update(photo=b64encode(buf.getvalue()).decode("ascii"), origin=origin)
+        else:
+            image = decode_frame(event.get("image"), photo=True)
         region = event.get("region")
         if region is not None:
             if not isinstance(region, list) or len(region) != 4 or not all(type(v) in (float, int) and 0 <= v <= 1 for v in region):
                 raise ValueError("Invalid region")
             region = tuple(region)
-        pred = model().predict(image, camera=event.get("camera") is True, region=region)
+        pred = model().predict(image, camera=key is not None or event.get("camera") is True, region=region)
         reply.update(label=pred.label, second=pred.second_label, uncertain=bool(pred.uncertain),
                      close=bool(pred.close_portrait), confirmed=not pred.uncertain,
                      face=list(map(float, pred.face)))
@@ -85,3 +95,14 @@ def analyze_still(event, model):
     except (ValueError, OSError, RuntimeError, Image.DecompressionBombError, SyntaxError):
         reply["message"] = "Görüntü işlenemedi. Başka bir fotoğraf deneyin."
     return reply
+
+def example_photo(label):
+    """Use the local archive only in a full desktop checkout. Cloud has no archive."""
+    from homtech.ml.capture_data import DEFAULT_ORIGINAL_ARCHIVE
+    if DEFAULT_ORIGINAL_ARCHIVE.is_file():
+        from homtech.demo_examples import EXAMPLES
+        try:
+            return next(e for e in EXAMPLES if e.label == label).read(), "RAF-DB örneği"
+        except ImageInputError:
+            pass
+    return portrait(CELLS[label]), "Sentetik portre"

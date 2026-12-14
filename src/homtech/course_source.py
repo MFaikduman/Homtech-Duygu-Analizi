@@ -4,22 +4,11 @@ import ast
 from pathlib import Path
 
 HERE = Path(__file__).parent
-TOPICS = ("Proje", "Veri seti", "Yüz ve HOG", "Eğitim kodu", "Model seçimi",
-          "SVM ayarları", "Test sonuçları", "Sınıf farkları", "Hata analizi", "Canlı demo")
+TOPICS = ("HOMTECH", "Literatür", "Veri seti", "Özellik çıkarımı", "PCA ve SVM",
+          "Doğrusal ve RBF", "Test doğruluğu", "İki model", "Hata matrisi", "Canlı demo")
 
-# Only named functions from the installed project are displayed. No code is executed.
-SOURCES = {
-    1: (("rafdb", "split_samples"), ("rafdb", "read_samples")),
-    2: (("features", "extract_image_features"), ("predict", "YuNetDetector"),
-        ("capture_data", "fit_alignment_template")),
-    3: (("model", "build_estimator"), ("train", "train"), ("model", "FocusPipeline")),
-    4: (("experiment", "run"), ("model", "build_model")),
-    5: (("model", "pairwise_scores"), ("train", "train")),
-    6: (("evaluate", "evaluate"), ("train", "suggestion_policy")),
-    7: (("metrics", "classification_metrics"),),
-    8: (("metrics", "classification_metrics"),),
-    9: (("live", "LiveConsensus"), ("predict", "ExpressionAnalyzer")),
-}
+# The classroom deck is code-free. Project sources remain accessible in the repository.
+SOURCES = {}
 
 def source_text(module, name):
     path = HERE / "ml" / f"{module}.py"

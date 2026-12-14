@@ -77,6 +77,7 @@ function setupCourse($, expressions, request, stopCamera) {
     open("Karışıklık matrisi");
     const profile = select("Test profili",["Kamera hattı","Hizalı fotoğraf"]);
     const mode = select("Gösterim",["Satır yüzdesi","Örnek sayısı","Sınıf metrikleri"]);
+    mode.selectedIndex = 1;
     const table = document.createElement("table"), detail = document.createElement("div");
     content.append(table,detail);
     function matrix() {
@@ -89,7 +90,7 @@ function setupCourse($, expressions, request, stopCamera) {
       const header = table.insertRow();
       const columns = metrics ? ["Gerçek ifade","Kesinlik","Duyarlılık","F1","Örnek"] : ["Gerçek ↓ / Tahmin →", ...names];
       columns.forEach(label => {const th = document.createElement("th"); th.textContent = label; header.append(th);});
-      detail.textContent = metrics ? "" : "Ayrıntı için bir hücre seçin.";
+      detail.textContent = metrics ? "" : "Satır gerçek ifadeyi, sütun tahmini gösterir. Bir hücreye dokunun.";
       rows.forEach((counts,i) => {
         const row = table.insertRow();
         row.insertCell().textContent = names[i];
@@ -104,9 +105,14 @@ function setupCourse($, expressions, request, stopCamera) {
           const b = document.createElement("button");
           const fraction = n/sum;
           b.textContent = mode.selectedIndex ? n : pct(fraction);
-          b.style.backgroundColor = "rgba(30,90,70," + (.035+fraction*.95) + ")";
+          b.style.backgroundColor = i === j ? "rgba(30,90,70," + (.22+fraction*.78) + ")"
+            : "rgba(178,74,38," + Math.min(.46,.025+fraction*1.65) + ")";
           b.style.color = fraction > .56 ? "white" : "#19342c";
-          b.onclick = () => detail.textContent = names[i] + " → " + names[j] + " · " + n + " / " + sum + " örnek · " + pct(fraction);
+          b.onclick = () => {
+            const count = rows.reduce((total,r)=>total+r[j],0);
+            detail.textContent = names[i] + " etiketli " + sum + " fotoğrafta model " + n + " kez " + names[j] +
+              " dedi (" + pct(fraction) + "). " + (i === j ? "Bu sınıftaki " + count + " tahminin " + n + " tanesi doğru." : "Bu hücre yanlış tahminleri gösterir.");
+          };
           row.insertCell().append(b);
         });
       });

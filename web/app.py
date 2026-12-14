@@ -16,6 +16,7 @@ sys.path[:0] = [str(WEB), str(ROOT / "src")]
 from homtech.ml.live import LiveConsensus
 from homtech.scenes import EXPRESSIONS, HOME_MODES
 from homtech.symbols import PATHS
+from homtech.portraits import CELLS
 from live_camera import LiveSession, analyze_still
 from presentation import slide_data, PDF
 
@@ -43,7 +44,7 @@ def workspace():
                 scenes=[dict(asdict(s), settings=s.settings) for s in HOME_MODES],
                 expressions={k: dict(name=name, mode=HOME_MODES.index(s) if s else None)
                              for k, (name, s) in EXPRESSIONS.items()},
-                examples=json.loads(read("examples.json")), interval=round(LiveConsensus.frame_interval * 1000))
+                examples=list(CELLS), interval=round(LiveConsensus.frame_interval * 1000))
 
 
 @st.cache_data(show_spinner=False)
