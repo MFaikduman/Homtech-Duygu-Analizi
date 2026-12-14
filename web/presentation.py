@@ -16,7 +16,7 @@ PDF = ROOT / "output/pdf/HOMTECH_EmotionAI_Proje_Sunumu.pdf"
 OFFLINE = ROOT / "output/web/HOMTECH_Sunum.html"
 
 
-def viewer():
+def slide_data():
     pages = []
     with pdfium.PdfDocument(PDF) as document:
         if len(document) != len(TOPICS):
@@ -32,8 +32,11 @@ def viewer():
                 for group in SOURCES.values() for module, name in group}
     links = {i: [f"{module}.py / {name}" for module, name in group]
              for i, group in SOURCES.items()}
-    data = json.dumps(dict(pages=pages, topics=TOPICS, snippets=snippets, links=links),
-                      ensure_ascii=False).replace("<", r"\u003c")
+    return dict(pages=pages, topics=TOPICS, snippets=snippets, links=links)
+
+
+def viewer(content=None):
+    data = json.dumps(content or slide_data(), ensure_ascii=False).replace("<", r"\u003c")
     return (WEB / "viewer.html").read_text(encoding="utf-8").replace("/*DATA*/", data)
 
 

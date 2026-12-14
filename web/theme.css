@@ -1,19 +1,4 @@
 [data-testid="stHeader"]{display:none}
-.stMainBlockContainer{padding:1rem 2.5rem 2rem;max-width:1320px}
-.stMainBlockContainer [data-testid="stVerticalBlock"]{gap:.8rem}
-.stMainBlockContainer [data-testid="stVerticalBlockBorderWrapper"]{background:white}
-.brand{font:700 23px 'Segoe UI',sans-serif;letter-spacing:1px;color:#143f33}
-.brand span{font-weight:400;letter-spacing:0;color:#536b63}
-iframe[title="HOMTECH sunumu"]{height:min(calc(100dvh - 96px),calc(56.25vw + 35px),765px)!important;min-height:305px}
-.stMainBlockContainer button{min-height:43px}
-.stMainBlockContainer h3{font-size:1.3rem;letter-spacing:-.4px;padding:.3rem 0}
-.room{position:relative;isolation:isolate;overflow:hidden;border-radius:16px}
-.interior{position:absolute;inset:0;background-size:cover;background-position:center 31%;
- background-blend-mode:multiply;z-index:-1}
-.shade{background:linear-gradient(90deg,rgba(6,12,9,.8),transparent 69%);color:white;
- min-height:clamp(195px,28vh,325px);padding:2rem 3rem;display:flex;flex-direction:column;justify-content:center}
-.shade div{font:600 15px 'Segoe UI',sans-serif;color:#f6e9d4}
-.shade strong{font:600 clamp(38px,4vw,62px) 'Segoe UI',sans-serif;letter-spacing:-1px;margin:.25rem 0}
-.shade span{font:400 19px 'Segoe UI',sans-serif}
-.prediction{font:600 30px 'Segoe UI',sans-serif;color:#235441}
-@media(max-width:720px){.stMainBlockContainer{padding:1rem}.shade{padding:20px}.brand{font-size:20px}}
+.stMainBlockContainer{padding:0!important;max-width:none!important}
+.stMainBlockContainer [data-testid="stVerticalBlock"]{gap:0}
+.stMainBlockContainer [data-testid="stElementContainer"]:has(> .stHtml){display:none}

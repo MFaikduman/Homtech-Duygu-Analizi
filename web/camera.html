@@ -1,22 +1,57 @@
-<section>
-  <div class="view">
-    <div class="mirror"><video muted autoplay playsinline></video><div class="box" hidden></div></div>
-    <div class="idle">
-      <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2">
-        <rect x="4" y="12" width="26" height="24" rx="5"/>
-        <path d="M30 20 43 13V35L30 28Z" stroke-linejoin="round"/>
-      </svg>
-      <span>Kamera kapalı</span>
+<div id="workspace" lang="tr">
+  <header><div class="bar">
+    <span class="logo" data-icon="home"></span><b>HOMTECH</b><span class="brand">EmotionAI</span>
+    <nav><button id="light" aria-pressed="true">Aydınlatma</button><button id="course">BİL4011 Sunumu</button></nav>
+    <span class="privacy" title="Kamera kareleri ve fotoğraflar sunucuda analiz edilir. Uygulama görüntüleri dosyaya kaydetmez. Mikrofon kullanılmaz." data-icon="lock">Görüntüler sunucuda işlenir</span>
+  </div></header>
+  <main>
+    <section class="room" aria-label="Işık sahnesinin önizlemesi">
+      <div class="interior"></div><div class="glow"></div><div class="cool"></div>
+      <div class="shade">
+        <div id="modeStatus"></div><div id="modeName"></div><div id="settings"></div>
+        <div class="row manual" hidden><button id="cancel">Vazgeç</button><button id="apply" class="primary">Modu uygula</button></div>
+      </div>
+    </section>
+    <div class="modes"></div>
+    <div class="panels">
+      <section class="panel camera">
+        <div class="row"><h2>Kamera ve fotoğraf</h2><span id="source"></span><button id="clear" hidden aria-label="Görüntüyü temizle" title="Görüntüyü temizle">×</button></div>
+        <div class="view">
+          <button class="empty"><span data-icon="scan"></span>Fotoğrafı buraya bırakın<span>veya dosya seçmek için tıklayın</span></button>
+          <div class="media" hidden><video autoplay playsinline muted></video><canvas hidden></canvas><div class="box" hidden></div></div>
+          <div class="sample" hidden></div><span class="badge" hidden></span>
+        </div>
+        <input type="file" accept="image/jpeg,image/png,image/webp,image/bmp" hidden>
+        <div class="row inputs">
+          <button id="upload" class="primary" data-icon="photo">Fotoğraf yükle</button>
+          <button id="toggle" data-icon="camera"><span>Kamerayı aç</span></button>
+          <button id="snap" hidden>Kareyi çek</button>
+        </div>
+      </section>
+      <section class="panel results">
+        <h2>İfade analizi</h2>
+        <div class="row ranking" hidden><strong id="first" role="status"></strong><span id="second"></span></div>
+        <div class="decision">
+          <div class="row status"><span id="proposal">Önerilen mod</span><span id="decisionStatus"></span></div>
+          <div class="row detail"><span class="swatch"></span><div><h2 id="decisionTitle"></h2><div id="detail"></div></div></div>
+          <div class="row actions" hidden>
+            <button id="reject">Reddet</button><button id="preview">Önizle</button><button id="approve" class="primary">Onayla ve uygula</button>
+          </div>
+        </div>
+        <div class="bottom"><h3>Hazır örnekler</h3><div class="examples"></div></div>
+      </section>
     </div>
-    <span class="badge" hidden>Canlı</span>
-  </div>
-  <div class="panel">
-    <div class="label">İfade analizi</div>
-    <strong role="status">Canlı kamera</strong>
-    <div class="second" hidden></div>
-    <div class="message"></div>
-    <button class="preview" hidden></button>
-    <button class="toggle">Kamerayı aç</button>
-    <small>Kareler analiz için sunucuya gönderilir. Uygulama görüntüleri dosyaya kaydetmez. Mikrofon kullanılmaz.</small>
-  </div>
-</section>
+  </main>
+  <section class="deck" hidden tabindex="-1" aria-label="BİL4011 sunumu">
+    <aside><h3>BİL4011 &nbsp; / &nbsp; Sunum</h3><div class="topics"></div><button id="demo">Uygulamaya geç</button></aside>
+    <div class="slides">
+      <div class="paper"><span id="loading">Sunum hazırlanıyor…</span><img hidden alt="Sunum sayfası"></div>
+      <footer>
+        <span id="page"></span><button id="matrix" hidden>Matrisi incele</button><button id="code" hidden>Kaynak kodu</button>
+        <button id="download" aria-label="Sunumu indir" title="Sunumu indir">↓</button>
+        <button id="full">Tam ekran</button><button id="prev">Geri</button><button class="primary" id="next">İleri</button>
+      </footer>
+    </div>
+    <dialog><div class="row"><h2 id="dialogTitle"></h2><button id="close">Sunuma dön</button></div><div id="dialogContent"></div></dialog>
+  </section>
+</div>

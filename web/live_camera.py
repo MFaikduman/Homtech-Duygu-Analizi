@@ -1,29 +1,16 @@
 """One live stream per browser session. Only scores and the last reply survive a frame."""
 from base64 import b64decode
 from io import BytesIO
-from pathlib import Path
-from time import monotonic
-
 from PIL import Image
-import streamlit as st
 
 from homtech.ml.live import LiveConsensus
 from homtech.ml.predict import FaceNotFound, ImageInputError
-from homtech.scenes import BALANCED, EXPRESSIONS
+from homtech.scenes import EXPRESSIONS
 
-WEB = Path(__file__).resolve().parent
-camera = st.components.v2.component(
-    "homtech_camera",
-    html=(WEB / "camera.html").read_text(encoding="utf8"),
-    css=(WEB / "camera.css").read_text(encoding="utf8"),
-    js=(WEB / "camera.js").read_text(encoding="utf8"),
-)
-
-
-def decode_frame(encoded):
-    if not isinstance(encoded, str) or len(encoded) > 900_000:
+def decode_frame(encoded, photo=False):
+    if not isinstance(encoded, str) or len(encoded) > (2_400_000 if photo else 900_000):
         raise ValueError("Invalid frame")
-    with Image.open(BytesIO(b64decode(encoded, validate=True)), formats=("JPEG",)) as image:
+    with Image.open(BytesIO(b64decode(encoded, validate=True)), formats=("JPEG", "PNG") if photo else ("JPEG",)) as image:
         if min(image.size) < 48 or max(image.size) > 720:
             raise ValueError("Invalid frame dimensions")
         return image.convert("RGB")
@@ -72,33 +59,29 @@ class LiveSession:
             name, scene = EXPRESSIONS[pred.label]
             self.scene = scene if confirmed else None
             self.reply.update(name=name, second=EXPRESSIONS[pred.second_label][0],
-                              face=list(map(float, pred.face)), confirmed=bool(confirmed))
+                              face=list(map(float, pred.face)), confirmed=bool(confirmed), uncertain=bool(pred.uncertain), label=pred.label)
             return
         self.consensus.reset()
         self.reply["message"] = message
 
-
-@st.fragment
-def show_camera(model):
-    state = st.session_state
-    if "live" not in state:
-        state.live = LiveSession()
-    live = state.live
-    key = f"live_camera_{state.get('serial', 0)}"
-
-    def receive():
-        if state.get("source") == "Canlı" and state.get("view") == "Uygulama":
-            live.accept(state[key].frame, model, monotonic())
-
-    def preview():
-        if (live.scene and live.last is not None and monotonic() - live.last < LiveConsensus.window
-                and state[key].preview == live.scene.title):
-            state.preview = live.scene
-            st.rerun(scope="app")
-
-    scene = live.scene
-    camera(key=key, on_frame_change=receive, on_preview_change=preview,
-           data=dict(live.reply, interval=round(LiveConsensus.frame_interval * 1000),
-                     scene=scene.title if scene else None,
-                     active=state.get("active", BALANCED).title,
-                     preview=state.preview.title if state.get("preview") else None))
+def analyze_still(event, model):
+    """Analyze a capture, file or normalized selection. Never keep the source pixels."""
+    if not isinstance(event, dict) or type(event.get("id")) is not int:
+        return {}
+    reply = {"id": event["id"]}
+    try:
+        image = decode_frame(event.get("image"), photo=True)
+        region = event.get("region")
+        if region is not None:
+            if not isinstance(region, list) or len(region) != 4 or not all(type(v) in (float, int) and 0 <= v <= 1 for v in region):
+                raise ValueError("Invalid region")
+            region = tuple(region)
+        pred = model().predict(image, camera=event.get("camera") is True, region=region)
+        reply.update(label=pred.label, second=pred.second_label, uncertain=bool(pred.uncertain),
+                     close=bool(pred.close_portrait), confirmed=not pred.uncertain,
+                     face=list(map(float, pred.face)))
+    except ImageInputError as exc:
+        reply.update(message=str(exc), select=True)
+    except (ValueError, OSError, RuntimeError, Image.DecompressionBombError, SyntaxError):
+        reply["message"] = "Görüntü işlenemedi. Başka bir fotoğraf deneyin."
+    return reply
